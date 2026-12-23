@@ -8,3 +8,15 @@ luci-app-socat https://github.com/chenmozhijin/luci-app-socat.git v20250726 luci
 # （里面有 base-files/dnsmasq/firewall 等会和官方包冲突）。例（去掉 # 生效，
 # 同时在 packages 文件里加 luci-app-tencentddns）：
 #luci-app-tencentddns https://github.com/kenzok8/small-package.git - luci-app-tencentddns -
+
+# ===== 备用第三方插件（默认不启用）=====
+# 启用步骤：这里去掉行首 #，同时 packages.txt 里对应插件也去掉 #。
+# --- small-package 有的 ---
+#luci-app-adguardhome https://github.com/kenzok8/small-package.git - luci-app-adguardhome -
+# --- QModem 移远模组套件（多包互相依赖，整组一起启用，未编译验证）---
+#qmodem https://github.com/FUjr/QModem.git - application/qmodem -
+#tom_modem https://github.com/FUjr/QModem.git - application/tom_modem -
+#luci-app-qmodem https://github.com/FUjr/QModem.git - luci/luci-app-qmodem -
+#luci-app-qmodem-sms https://github.com/FUjr/QModem.git - luci/luci-app-qmodem-sms -
+# --- 5G-Modem-Support ---
+#luci-app-modem https://github.com/Siriling/5G-Modem-Support.git - luci-app-modem -

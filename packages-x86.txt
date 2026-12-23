@@ -146,3 +146,52 @@ mkf2fs
 e2fsprogs
 block-mount
 automount
+
+# ===== 备用插件（来自本地编译配置 x86_64.config，默认不启用）=====
+# 要用就去掉行首的 # ；中文包和插件成对启用。
+# 标「需第三方源」的官方源没有，启用前先在 thirdparty 文件里加源码行。
+#luci-app-3ginfo-lite
+#luci-i18n-3ginfo-lite-zh-cn
+#luci-app-diskman
+#luci-i18n-diskman-zh-cn
+luci-app-dockerman
+luci-i18n-dockerman-zh-cn
+docker
+dockerd
+docker-compose
+#luci-app-ipsec-vpnd
+#luci-i18n-ipsec-vpnd-zh-cn
+#luci-app-mwan3
+#luci-i18n-mwan3-zh-cn
+#luci-app-openvpn-server
+#luci-i18n-openvpn-server-zh-cn
+#luci-app-softethervpn
+#luci-i18n-softethervpn-zh-cn
+#luci-proto-3g
+#luci-proto-mbim
+#luci-proto-modemmanager
+#luci-proto-ncm
+#luci-proto-qmi
+#luci-app-adguardhome  # 25.12 官方源有
+#luci-app-bypass  # 需第三方源（small-package 没有，要另找源码）
+#luci-app-hypermodem  # 需第三方源（small-package 没有，要另找源码）
+#luci-app-iptvhelper  # 需第三方源（small-package 有）
+#luci-app-mosdns  # 需第三方源（small-package 有）
+#luci-app-mwan3helper  # 需第三方源（small-package 没有，要另找源码）
+#luci-app-openvpn-client  # 需第三方源（small-package 有）
+#luci-app-passwall2  # 需第三方源（small-package 有）
+#luci-app-pcimodem  # 需第三方源（small-package 没有，要另找源码）
+#luci-app-poweroff  # 需第三方源（small-package 有）
+#luci-app-pptp-server  # 需第三方源（small-package 有）
+#luci-app-store  # 需第三方源（small-package 有）
+
+# ----- 移远模组（默认不启用）-----
+# 启用时 thirdparty-x86.txt 里对应行也要一起去掉 #。
+#luci-app-modem  # 需第三方源（5G-Modem-Support）
+#quectel-CM-5G  # 需第三方源（移远 5G QMI 拨号工具）
+#sendat  # 官方源有
+#sms-tool  # 官方源有
+#luci-app-qmodem  # 需第三方源（FUjr/QModem，整组启用）
+#luci-i18n-qmodem-zh-cn
+#luci-app-qmodem-sms  # 需第三方源（FUjr/QModem）
+#luci-i18n-qmodem-sms-zh-cn

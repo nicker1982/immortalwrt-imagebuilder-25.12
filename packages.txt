@@ -145,3 +145,30 @@ mkf2fs
 e2fsprogs
 block-mount
 automount
+
+# ===== 备用插件（来自本地编译配置 cmcc_rax3000m.config，默认不启用）=====
+# 要用就去掉行首的 # ；中文包和插件成对启用。
+# 标「需第三方源」的官方源没有，启用前先在 thirdparty 文件里加源码行。
+#luci-app-diskman
+#luci-i18n-diskman-zh-cn
+#luci-app-filebrowser
+#luci-i18n-filebrowser-zh-cn
+#luci-app-mwan3
+#luci-i18n-mwan3-zh-cn
+#luci-app-softethervpn
+#luci-i18n-softethervpn-zh-cn
+#luci-app-adbyby-plus  # 需第三方源（small-package 没有，要另找源码）
+#luci-app-mwan3helper  # 需第三方源（small-package 没有，要另找源码）
+
+# ----- 移远模组（QModem 路线，默认不启用）-----
+# 启用时 thirdparty.txt 里 QModem 那组行也要一起去掉 #，整组启用。
+#luci-app-qmodem  # 需第三方源（FUjr/QModem）
+#luci-i18n-qmodem-zh-cn
+#luci-app-qmodem-sms  # 需第三方源（FUjr/QModem）
+#luci-i18n-qmodem-sms-zh-cn
+#luci-proto-quectel  # 官方源有
+#luci-app-modem  # 需第三方源（5G-Modem-Support）
+#quectel-cm  # 官方源有
+#sms-tool  # 官方源有
+#modemband  # 官方源有
+#kmod-usb-net-qmi-wwan-quectel  # 内核驱动，SDK 编 kmod 未验证，慎启用

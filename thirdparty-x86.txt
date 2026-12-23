@@ -4,3 +4,24 @@ luci-app-socat https://github.com/chenmozhijin/luci-app-socat.git v20250726 luci
 # 腾讯云 DDNS：从 small-package 只挑这一个目录，依赖 openssl-util+curl 清单里已有，
 # 中文翻译内置在包里，不需要单独的 i18n 包
 luci-app-tencentddns https://github.com/kenzok8/small-package.git - luci-app-tencentddns -
+
+# ===== 备用第三方插件（默认不启用）=====
+# 启用步骤：这里去掉行首 #，同时 packages-x86.txt 里对应插件也去掉 #。
+# --- small-package 有的（store/mosdns 还依赖同仓其他包，启用时连带加）---
+#luci-app-passwall2 https://github.com/kenzok8/small-package.git - luci-app-passwall2 -
+#luci-app-mosdns https://github.com/kenzok8/small-package.git - luci-app-mosdns -
+#luci-app-iptvhelper https://github.com/kenzok8/small-package.git - luci-app-iptvhelper -
+#luci-app-poweroff https://github.com/kenzok8/small-package.git - luci-app-poweroff -
+#luci-app-pptp-server https://github.com/kenzok8/small-package.git - luci-app-pptp-server -
+#luci-app-store https://github.com/kenzok8/small-package.git - luci-app-store -
+#luci-app-openvpn-client https://github.com/kenzok8/small-package.git - luci-app-openvpn-client -
+# --- 5G-Modem-Support 移远模组 ---
+#luci-app-hypermodem https://github.com/Siriling/5G-Modem-Support.git - luci-app-hypermodem -
+#luci-app-pcimodem https://github.com/Siriling/5G-Modem-Support.git - luci-app-pcimodem -
+#luci-app-modem https://github.com/Siriling/5G-Modem-Support.git - luci-app-modem -
+#quectel-CM-5G https://github.com/Siriling/5G-Modem-Support.git - quectel_cm_5G -
+# --- QModem 移远模组套件（多包互相依赖，整组一起启用，未编译验证）---
+#qmodem https://github.com/FUjr/QModem.git - application/qmodem -
+#tom_modem https://github.com/FUjr/QModem.git - application/tom_modem -
+#luci-app-qmodem https://github.com/FUjr/QModem.git - luci/luci-app-qmodem -
+#luci-app-qmodem-sms https://github.com/FUjr/QModem.git - luci/luci-app-qmodem-sms -
