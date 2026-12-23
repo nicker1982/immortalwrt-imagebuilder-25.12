@@ -193,7 +193,7 @@ jobs:
       - name: Assemble firmware with ImageBuilder
         run: |
           set -e
-          PACKAGES=$(grep -vE '^\s*(#|$)' "${PACKAGES_FILE}" | tr '\n' ' ')
+          PACKAGES=$(grep -vE '^\s*(#|$)' "${PACKAGES_FILE}" | awk '{print $1}' | tr '\n' ' ')
           echo "PACKAGES=${PACKAGES}"
           # 组装 files 覆盖层：仓库 files/ + lan-ip.txt 生成的开机改 IP 脚本
           rm -rf work/overlay
@@ -254,6 +254,10 @@ jobs:
             exit 1
           fi
           cp work/ib/bin/targets/"${TARGET}"/*.manifest out/ || true
+          # 完整性校验：manifest 必须含默认包，缺了说明组装异常，禁止发布
+          for must in base-files busybox; do
+            grep -q "^${must} - " out/*.manifest || { echo "错误: manifest 缺 ${must}，镜像不完整"; exit 1; }
+          done
           cd out
           sha256sum * > sha256sums.txt
           ls -lh
