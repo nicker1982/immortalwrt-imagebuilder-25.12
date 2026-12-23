@@ -20,3 +20,7 @@ luci-app-socat https://github.com/chenmozhijin/luci-app-socat.git v20250726 luci
 #luci-app-qmodem-sms https://github.com/FUjr/QModem.git - luci/luci-app-qmodem-sms -
 # --- 5G-Modem-Support ---
 #luci-app-modem https://github.com/Siriling/5G-Modem-Support.git - luci-app-modem -
+
+# ----- mwan3helper 源码（启用 luci-app-mwan3helper 时连带去掉 #）-----
+#luci-app-mwan3helper https://github.com/coolsnowwolf/luci.git - applications/luci-app-mwan3helper -
+#pdnsd-alt https://github.com/coolsnowwolf/packages.git - net/pdnsd-alt -

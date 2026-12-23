@@ -158,7 +158,7 @@ automount
 #luci-app-softethervpn
 #luci-i18n-softethervpn-zh-cn
 #luci-app-adbyby-plus  # 需第三方源（small-package 没有，要另找源码）
-#luci-app-mwan3helper  # 需第三方源（small-package 没有，要另找源码）
+#luci-app-mwan3helper  # 需第三方源（coolsnowwolf，thirdparty 已配）
 
 # ----- 移远模组（QModem 路线，默认不启用）-----
 # 启用时 thirdparty.txt 里 QModem 那组行也要一起去掉 #，整组启用。

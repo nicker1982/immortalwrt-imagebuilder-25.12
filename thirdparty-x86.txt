@@ -32,3 +32,7 @@ luci-app-tencentddns https://github.com/kenzok8/small-package.git - luci-app-ten
 #luci-lib-taskd https://github.com/kenzok8/small-package.git - luci-lib-taskd -
 #geo2txt https://github.com/kenzok8/small-package.git - geo2txt -
 #iptvhelper https://github.com/kenzok8/small-package.git - iptvhelper -
+
+# ----- mwan3helper 源码（启用 luci-app-mwan3helper 时连带去掉 #）-----
+#luci-app-mwan3helper https://github.com/coolsnowwolf/luci.git - applications/luci-app-mwan3helper -
+#pdnsd-alt https://github.com/coolsnowwolf/packages.git - net/pdnsd-alt -
