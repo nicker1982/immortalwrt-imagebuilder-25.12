@@ -1,0 +1,147 @@
+# 插件 + 系统组件清单（2026-12-23 按本地编译 PKGS 清单合并，共 127 个）
+# 一行一个包名，# 开头注释掉就不装。增删自己改这里就行。
+# 除 luci-app-socat / luci-i18n-socat-zh-cn 由 SDK 第三方编译外，
+# 其余都在 ImmortalWrt 官方源（luci/packages/base/target），ImageBuilder 直接装。
+# 插件中文包与插件成对增删（luci-app-xxx 配 luci-i18n-xxx-zh-cn；
+# openclash 中文内置，主题不需要语言包）。
+
+# LuCI 基础与主题
+luci-compat
+luci-theme-argon
+luci-theme-bootstrap
+
+# LuCI 插件
+luci-app-acl
+luci-app-argon-config
+luci-app-arpbind
+luci-app-autoreboot
+luci-app-ddns
+luci-app-ddns-go
+luci-app-eqos
+luci-app-filebrowser-go
+luci-app-firewall
+luci-app-homeproxy
+luci-app-rtp2httpd
+luci-app-netdata
+luci-app-openclash
+luci-app-openvpn
+luci-app-package-manager
+luci-app-passwall
+luci-app-smartdns
+luci-app-socat
+luci-app-ttyd
+luci-app-udpxy
+luci-app-uhttpd
+luci-app-upnp
+luci-app-usb-printer
+luci-app-zerotier
+
+# LuCI 协议
+luci-proto-wireguard
+luci-proto-ipv6
+luci-proto-ppp
+
+# 中文语言包
+luci-i18n-acl-zh-cn
+luci-i18n-argon-config-zh-cn
+luci-i18n-arpbind-zh-cn
+luci-i18n-autoreboot-zh-cn
+luci-i18n-base-zh-cn
+luci-i18n-ddns-go-zh-cn
+luci-i18n-ddns-zh-cn
+luci-i18n-eqos-zh-cn
+luci-i18n-filebrowser-go-zh-cn
+luci-i18n-firewall-zh-cn
+luci-i18n-homeproxy-zh-cn
+luci-i18n-rtp2httpd-zh-cn
+luci-i18n-netdata-zh-cn
+luci-i18n-openvpn-zh-cn
+luci-i18n-package-manager-zh-cn
+luci-i18n-passwall-zh-cn
+luci-i18n-smartdns-zh-cn
+luci-i18n-socat-zh-cn
+luci-i18n-ttyd-zh-cn
+luci-i18n-udpxy-zh-cn
+luci-i18n-uhttpd-zh-cn
+luci-i18n-upnp-zh-cn
+luci-i18n-usb-printer-zh-cn
+luci-i18n-zerotier-zh-cn
+
+# 系统工具与代理组件
+bash
+curl
+openssl-util
+ddns-go
+ddns-scripts
+ddns-scripts-services
+chinadns-ng
+coreutils
+coreutils-base64
+coreutils-nohup
+coreutils-timeout
+dns2socks
+haproxy
+hysteria
+ip-full
+ipset
+ipt2socks
+iptables-nft
+ip6tables-nft
+iptables-mod-conntrack-extra
+iptables-mod-ipopt
+geoview
+microsocks
+minicom
+nano
+netdata
+p910nd
+protobuf
+protobuf-lite
+shadowsocks-rust-sslocal
+shadowsocks-rust-ssserver
+simple-obfs-client
+sing-box
+smartdns
+socat
+softethervpn5-bridge
+softethervpn5-client
+softethervpn5-libs
+softethervpn5-server
+tc-tiny
+tcpdump
+tcping
+ttyd
+udpxy
+unzip
+v2ray-plugin
+wireguard-tools
+xray-core
+xray-plugin
+zerotier
+rtp2httpd
+filebrowser
+
+# 内核模块（USB / 文件系统）
+kmod-wireguard
+kmod-usb-storage
+kmod-usb-storage-extras
+kmod-usb-storage-uas
+kmod-usb-xhci-hcd
+kmod-usb-xhci-mtk
+kmod-usb3
+kmod-usb-printer
+kmod-fs-exfat
+kmod-fs-ext4
+kmod-fs-ntfs3
+kmod-fs-vfat
+kmod-nls-cp437
+kmod-nls-iso8859-1
+kmod-nls-utf8
+
+# 文件系统工具与自动挂载
+ntfs3-mount
+f2fsck
+mkf2fs
+e2fsprogs
+block-mount
+automount

@@ -1,0 +1,10 @@
+# 第三方插件清单：官方源没有的包，工作流用 SDK 逐个编译出 ipk 再塞进 ImageBuilder。
+# 一行一个，空格分隔五列：
+#   包名  源码仓库  分支或tag（- 表示默认分支）  Makefile所在子目录（. 表示仓库根）  官方源依赖（逗号分隔，- 表示无）
+# 加新插件：这里加一行 + 在对应型号的 packages 文件里加上包名即可，不用改工作流。
+# 分支建议锁定 tag，避免上游更新把编译搞挂。
+luci-app-socat https://github.com/chenmozhijin/luci-app-socat.git v20250726 luci-app-socat socat
+# kenzok8/small-package 是大合集：只挑需要的目录单编，不要整仓当 feed 加
+# （里面有 base-files/dnsmasq/firewall 等会和官方包冲突）。例（去掉 # 生效，
+# 同时在 packages 文件里加 luci-app-tencentddns）：
+#luci-app-tencentddns https://github.com/kenzok8/small-package.git - luci-app-tencentddns -

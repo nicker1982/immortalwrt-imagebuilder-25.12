@@ -1,0 +1,293 @@
+name: Build ImmortalWrt
+
+on:
+  workflow_dispatch:
+    inputs:
+      device:
+        description: "型号 profile（官方目录 sysupgrade 文件名中间段，如 cmcc_rax3000m、asus_tuf-ax6000）"
+        required: true
+        default: cmcc_rax3000m
+      target:
+        description: "平台 target（filogic 型号不用改；devices/ 里有配置的型号以配置为准）"
+        required: true
+        default: mediatek/filogic
+      version:
+        description: "ImmortalWrt 版本"
+        required: true
+        default: "25.12.2"
+      make_release:
+        description: "编译成功自动发布 Release（保留最新 30 个）"
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: write
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve device config
+        run: |
+          set -e
+          case "${{ inputs.device }}" in
+            *[!a-zA-Z0-9_.-]*|'')
+              echo "::error::型号名只能包含字母、数字、下划线、连字符和点: ${{ inputs.device }}"
+              exit 1
+              ;;
+          esac
+          DEVICE="${{ inputs.device }}"
+          # x86_64 这种写法也认，统一成 x86-64 配置
+          if [ "${DEVICE}" = "x86_64" ]; then
+            DEVICE="x86-64"
+          fi
+          if [ -f "./devices/${DEVICE}.env" ]; then
+            set -a
+            . "./devices/${DEVICE}.env"
+            set +a
+          else
+            # 没有专属配置的型号：按输入的 target/profile 编，用默认插件清单
+            TARGET="${{ inputs.target }}"
+            PROFILE="${DEVICE}"
+            PACKAGES_FILE=packages.txt
+            THIRDPARTY=1
+          fi
+          # target 填成 x86-64 / mediatek-filogic 这种横杠写法时自动纠正成斜杠
+          case "${TARGET}" in
+            */*) ;;
+            *-*) TARGET=$(echo "${TARGET}" | sed 's/-\([^-]*\)$/\/\1/') ;;
+          esac
+          THIRDPARTY_FILE="${THIRDPARTY_FILE:-thirdparty.txt}"
+          echo "设备: ${{ inputs.device }}  PROFILE=${PROFILE}  TARGET=${TARGET}  PACKAGES_FILE=${PACKAGES_FILE}  THIRDPARTY=${THIRDPARTY}  THIRDPARTY_FILE=${THIRDPARTY_FILE}"
+          echo "PROFILE=${PROFILE}" >> "$GITHUB_ENV"
+          echo "TARGET=${TARGET}" >> "$GITHUB_ENV"
+          echo "TARGET_DASH=$(echo "${TARGET}" | tr '/' '-')" >> "$GITHUB_ENV"
+          echo "PACKAGES_FILE=${PACKAGES_FILE}" >> "$GITHUB_ENV"
+          echo "THIRDPARTY=${THIRDPARTY}" >> "$GITHUB_ENV"
+          echo "THIRDPARTY_FILE=${THIRDPARTY_FILE}" >> "$GITHUB_ENV"
+          echo "ROOTFS_PARTSIZE=${ROOTFS_PARTSIZE:-}" >> "$GITHUB_ENV"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang flex bison g++ gawk \
+            gcc-multilib g++-multilib gettext git libncurses-dev libssl-dev \
+            python3-setuptools rsync swig unzip zlib1g-dev file wget curl \
+            zstd xsltproc libelf-dev
+
+      - name: Cache ImageBuilder / SDK tarballs
+        uses: actions/cache@v4
+        with:
+          path: dl-cache
+          key: immortalwrt-${{ inputs.version }}-${{ env.TARGET_DASH }}-ib-sdk
+
+      - name: Download ImageBuilder and SDK (official, sha256 verified)
+        run: |
+          set -e
+          mkdir -p dl-cache work
+          BASE="https://downloads.immortalwrt.org/releases/${VERSION}/targets/${TARGET}"
+          echo "下载目录: ${BASE}"
+          curl -fsSL -o work/sha256sums "${BASE}/sha256sums"
+          IB_FILE=$(grep -oE "immortalwrt-imagebuilder-${VERSION}-${TARGET_DASH}[^ ]*\.tar\.zst" work/sha256sums | head -n1)
+          SDK_FILE=$(grep -oE "immortalwrt-sdk-${VERSION}-${TARGET_DASH}[^ ]*\.tar\.zst" work/sha256sums | head -n1)
+          echo "IB:  ${IB_FILE}"
+          echo "SDK: ${SDK_FILE}"
+          test -n "${IB_FILE}" && test -n "${SDK_FILE}"
+          for f in "${IB_FILE}" "${SDK_FILE}"; do
+            if [ ! -f "dl-cache/${f}" ]; then
+              curl -fL -o "dl-cache/${f}" "${BASE}/${f}"
+            fi
+            grep -F " *${f}" work/sha256sums | sed "s| \*${f}\$| dl-cache/${f}|" | sha256sum -c -
+          done
+          echo "IB_FILE=${IB_FILE}" >> "$GITHUB_ENV"
+          echo "SDK_FILE=${SDK_FILE}" >> "$GITHUB_ENV"
+
+      - name: Extract ImageBuilder and SDK
+        run: |
+          set -e
+          mkdir -p work/ib work/sdk
+          tar --zstd -xf "dl-cache/${IB_FILE}" -C work/ib --strip-components=1
+          tar --zstd -xf "dl-cache/${SDK_FILE}" -C work/sdk --strip-components=1
+
+      - name: Validate profile exists in ImageBuilder
+        run: |
+          set -e
+          if ! make -C work/ib info | grep -q "^${PROFILE}:"; then
+            echo "::error::ImageBuilder 里没有 profile '${PROFILE}'（target ${TARGET}）。检查型号名拼写：官方目录里 sysupgrade 文件名去掉前缀 immortalwrt-<版本>-<target>- 和后缀 -squashfs-sysupgrade.*，中间段就是 profile。"
+            exit 1
+          fi
+          echo "Profile OK: ${PROFILE}"
+
+      - name: Build third-party packages with SDK (not in official feed)
+        if: ${{ env.THIRDPARTY == '1' }}
+        run: |
+          set -e
+          cd work/sdk
+          ./scripts/feeds update packages luci
+          ./scripts/feeds install luci-base
+          NAMES=""
+          while read -r NAME REPO BRANCH SUBDIR DEPS; do
+            case "${NAME}" in ''|'#'*) continue ;; esac
+            echo "=== 第三方包: ${NAME} (${REPO} @ ${BRANCH}, 子目录 ${SUBDIR}) ==="
+            if [ -n "${DEPS}" ] && [ "${DEPS}" != "-" ]; then
+              ./scripts/feeds install $(echo "${DEPS}" | tr ',' ' ')
+            fi
+            rm -rf "/tmp/tp-${NAME}"
+            # sparse 克隆只拉需要的子目录：small-package 这类大仓库整仓克隆太慢
+            CLONE_ARGS=(--depth 1)
+            if [ "${BRANCH}" != "-" ]; then
+              CLONE_ARGS+=(--branch "${BRANCH}")
+            fi
+            if [ "${SUBDIR}" != "." ]; then
+              CLONE_ARGS+=(--filter=blob:none --sparse)
+            fi
+            git clone "${CLONE_ARGS[@]}" "${REPO}" "/tmp/tp-${NAME}"
+            if [ "${SUBDIR}" != "." ]; then
+              git -C "/tmp/tp-${NAME}" sparse-checkout set "${SUBDIR}"
+            fi
+            SRC="/tmp/tp-${NAME}/${SUBDIR}"
+            test -f "${SRC}/Makefile"
+            cp -r "${SRC}" "package/${NAME}"
+            NAMES="${NAMES} ${NAME}"
+          done < "${GITHUB_WORKSPACE}/${THIRDPARTY_FILE}"
+          test -n "${NAMES}"
+          make defconfig
+          # 打开简体中文，让 luci 插件的中文语言包（luci-i18n-*-zh-cn）一起编出来
+          # （SDK 里 scripts/config 是目录不能用，直接改 .config）
+          if grep -q '^CONFIG_LUCI_LANG_zh_Hans=' .config; then
+            sed -i 's/^CONFIG_LUCI_LANG_zh_Hans=.*/CONFIG_LUCI_LANG_zh_Hans=y/' .config
+          elif grep -q '^# CONFIG_LUCI_LANG_zh_Hans is not set' .config; then
+            sed -i 's/^# CONFIG_LUCI_LANG_zh_Hans is not set/CONFIG_LUCI_LANG_zh_Hans=y/' .config
+          else
+            echo 'CONFIG_LUCI_LANG_zh_Hans=y' >> .config
+          fi
+          make defconfig
+          grep '^CONFIG_LUCI_LANG_zh_Hans=' .config
+          # 部分插件（如 luci-app-tencentddns）编译时要用 po2lmo，先把 luci host 工具编好
+          make package/feeds/luci/luci-base/host/compile -j"$(nproc)"
+          for NAME in ${NAMES}; do
+            make "package/${NAME}/compile" V=s -j"$(nproc)"
+            IPK=$(find bin/packages -name "${NAME}*.apk" | head -n1)
+            test -n "${IPK}"
+            echo "Built: ${IPK}"
+            cp "${IPK}" ../ib/packages/
+            SHORT="${NAME#luci-app-}"
+            SHORT="${SHORT#luci-theme-}"
+            I18N_IPK=$(find bin/packages -name "luci-i18n-${SHORT}-zh-cn*.apk" | head -n1)
+            if [ -n "${I18N_IPK}" ]; then
+              echo "Built i18n: ${I18N_IPK}"
+              cp "${I18N_IPK}" ../ib/packages/
+            else
+              echo "::warning::${NAME} 没有编出中文语言包 luci-i18n-${SHORT}-zh-cn（源码可能没带中文翻译，或中文内置）"
+            fi
+          done
+
+      - name: Assemble firmware with ImageBuilder
+        run: |
+          set -e
+          PACKAGES=$(grep -vE '^\s*(#|$)' "${PACKAGES_FILE}" | tr '\n' ' ')
+          echo "PACKAGES=${PACKAGES}"
+          # 组装 files 覆盖层：仓库 files/ + lan-ip.txt 生成的开机改 IP 脚本
+          rm -rf work/overlay
+          mkdir -p work/overlay
+          if [ -d files ]; then
+            cp -r files/. work/overlay/
+          fi
+          LAN_IP=""
+          if [ -f lan-ip.txt ]; then
+            LAN_IP=$(grep -vE '^\s*(#|$)' lan-ip.txt | head -n1 | tr -d ' \r')
+          fi
+          if [ -n "${LAN_IP}" ] && [ "${LAN_IP}" != "default" ]; then
+            if ! echo "${LAN_IP}" | grep -qE '^([0-9]{1,3}\.){3}[0-9]{1,3}$'; then
+              echo "::error::lan-ip.txt 里的 IP 格式不对: ${LAN_IP}"
+              exit 1
+            fi
+            mkdir -p work/overlay/etc/uci-defaults
+            # 25.12 起 ipaddr 是列表带掩码写法（192.168.1.1/24），无 netmask 项
+            printf '#!/bin/sh\nuci -q delete network.lan.ipaddr\nuci add_list network.lan.ipaddr=%s\nuci -q delete network.lan.netmask\nuci commit network\nexit 0\n' "'${LAN_IP}/24'" > work/overlay/etc/uci-defaults/99-lan-ip
+            chmod +x work/overlay/etc/uci-defaults/99-lan-ip
+            echo "默认 LAN IP: ${LAN_IP}"
+          else
+            echo "默认 LAN IP: 官方默认 192.168.1.1"
+          fi
+          FILES_ARG=""
+          if [ -n "$(find work/overlay -type f ! -name '.gitkeep' -print -quit)" ]; then
+            FILES_ARG="FILES=${GITHUB_WORKSPACE}/work/overlay"
+          fi
+          cd work/ib
+          if [ -n "${ROOTFS_PARTSIZE}" ]; then
+            # x86 默认 rootfs 分区太小塞不下插件清单，按设备配置放大（MB）
+            if grep -q '^CONFIG_TARGET_ROOTFS_PARTSIZE=' .config; then
+              sed -i "s/^CONFIG_TARGET_ROOTFS_PARTSIZE=.*/CONFIG_TARGET_ROOTFS_PARTSIZE=${ROOTFS_PARTSIZE}/" .config
+            else
+              echo "CONFIG_TARGET_ROOTFS_PARTSIZE=${ROOTFS_PARTSIZE}" >> .config
+            fi
+            echo "rootfs 分区大小: ${ROOTFS_PARTSIZE}MB"
+          fi
+          # 只生成需要的镜像：关掉虚拟机格式（qcow2/vdi/vmdk/vhdx 需 qemu-img）、ISO、ext4
+          for sym in QCOW2 VDI VMDK VHDX ISO; do
+            sed -i "s/^CONFIG_${sym}_IMAGES=y/# CONFIG_${sym}_IMAGES is not set/" .config
+          done
+          sed -i 's/^CONFIG_TARGET_ROOTFS_EXT4FS=y/# CONFIG_TARGET_ROOTFS_EXT4FS is not set/' .config
+          make image PROFILE="${PROFILE}" PACKAGES="${PACKAGES}" ${FILES_ARG}
+
+      - name: Collect firmware
+        run: |
+          set -e
+          mkdir -p out
+          # 路由器收 *sysupgrade*；x86 收 squashfs-combined.img.gz（传统启动，
+          # 也是 sysupgrade 升级用的文件）和 squashfs-combined-efi.img.gz（UEFI）
+          find "work/ib/bin/targets/${TARGET}" -maxdepth 1 -type f \
+            \( -name "*${PROFILE}*sysupgrade*" -o -name "*${PROFILE}-squashfs-combined*.img.gz" \) \
+            -exec cp {} out/ \;
+          if [ -z "$(ls -A out)" ]; then
+            echo "::error::没找到 ${PROFILE} 的固件文件，bin/targets/${TARGET} 内容:"
+            ls -lh "work/ib/bin/targets/${TARGET}"
+            exit 1
+          fi
+          cp work/ib/bin/targets/"${TARGET}"/*.manifest out/ || true
+          cd out
+          sha256sum * > sha256sums.txt
+          ls -lh
+          echo "注意: 刷机前确认 sysupgrade 固件大小不超过该设备分区容量，并核对 manifest。"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: immortalwrt-${{ inputs.version }}-${{ inputs.device }}
+          path: out/*
+          retention-days: 90
+
+      - name: Publish release
+        if: ${{ inputs.make_release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ inputs.device }}-${VERSION}-$(date +%Y%m%d-%H%M)"
+          gh release create "${TAG}" out/* \
+            --title "ImmortalWrt ${VERSION} ${{ inputs.device }} ${TAG}" \
+            --notes "${{ inputs.device }} (${PROFILE}, ${TARGET}) / ImmortalWrt ${VERSION} / ImageBuilder + SDK(luci-app-socat)"
+
+      - name: Keep only latest 30 releases
+        if: ${{ inputs.make_release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          # 按创建时间倒序，跳过最新 30 个，其余删掉（连 tag 一起）
+          gh release list --limit 200 --json tagName,createdAt \
+            --jq 'sort_by(.createdAt) | reverse | .[30:][] | .tagName' |
+          while read -r OLD_TAG; do
+            [ -n "${OLD_TAG}" ] || continue
+            echo "删除旧 Release: ${OLD_TAG}"
+            gh release delete "${OLD_TAG}" --yes --cleanup-tag
+          done
+          echo "Release 清理完成，保留最新 30 个"

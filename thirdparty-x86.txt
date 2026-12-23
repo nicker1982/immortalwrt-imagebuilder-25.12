@@ -1,0 +1,6 @@
+# x86-64 第三方插件清单（格式同 thirdparty.txt）
+# 包名 源码仓库 分支/tag（- 表示默认分支） Makefile子目录（. 表示仓库根） 官方源依赖（逗号分隔，- 表示无）
+luci-app-socat https://github.com/chenmozhijin/luci-app-socat.git v20250726 luci-app-socat socat
+# 腾讯云 DDNS：从 small-package 只挑这一个目录，依赖 openssl-util+curl 清单里已有，
+# 中文翻译内置在包里，不需要单独的 i18n 包
+luci-app-tencentddns https://github.com/kenzok8/small-package.git - luci-app-tencentddns -
