@@ -16,7 +16,7 @@ luci-app-tencentddns https://github.com/kenzok8/small-package.git - luci-app-ten
 #luci-app-store https://github.com/kenzok8/small-package.git - luci-app-store -
 #luci-app-openvpn-client https://github.com/kenzok8/small-package.git - luci-app-openvpn-client -
 # --- 5G-Modem-Support 移远模组 ---
-#luci-app-hypermodem https://github.com/Siriling/5G-Modem-Support.git - luci-app-hypermodem -
+#luci-app-hypermodem https://github.com/momokind/luci-app-hypermodem.git - . -
 #luci-app-pcimodem https://github.com/Siriling/5G-Modem-Support.git - luci-app-pcimodem -
 #luci-app-modem https://github.com/Siriling/5G-Modem-Support.git - luci-app-modem -
 #quectel-CM-5G https://github.com/Siriling/5G-Modem-Support.git - quectel_cm_5G -
