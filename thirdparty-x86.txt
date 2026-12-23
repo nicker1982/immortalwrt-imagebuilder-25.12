@@ -25,3 +25,10 @@ luci-app-tencentddns https://github.com/kenzok8/small-package.git - luci-app-ten
 #tom_modem https://github.com/FUjr/QModem.git - application/tom_modem -
 #luci-app-qmodem https://github.com/FUjr/QModem.git - luci/luci-app-qmodem -
 #luci-app-qmodem-sms https://github.com/FUjr/QModem.git - luci/luci-app-qmodem-sms -
+
+# ----- 备用插件的第三方依赖（启用对应插件时连带去掉 #）-----
+#taskd https://github.com/kenzok8/small-package.git - taskd -
+#luci-lib-xterm https://github.com/kenzok8/small-package.git - luci-lib-xterm -
+#luci-lib-taskd https://github.com/kenzok8/small-package.git - luci-lib-taskd -
+#geo2txt https://github.com/kenzok8/small-package.git - geo2txt -
+#iptvhelper https://github.com/kenzok8/small-package.git - iptvhelper -
