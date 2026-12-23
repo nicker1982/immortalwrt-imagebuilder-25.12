@@ -39,8 +39,8 @@ x86-64 只出两种镜像：`generic-squashfs-combined.img.gz`（传统 BIOS，
 ## 改插件
 
 - 路由器改 `packages.txt`，x86 改 `packages-x86.txt`，一行一个包名，
-  `#` 开头注释掉。两个清单要自己保持同步（x86 只比路由器少
-  mediatek 专属的 `kmod-usb-xhci-mtk`，多一个腾讯云 DDNS）。
+  `#` 开头注释掉。两个清单要自己保持同步（x86 比路由器少 mediatek 专属的
+  `kmod-usb-xhci-mtk`，多腾讯云 DDNS 和 Docker 五件套）。
 - 官方源有的包直接写名字就行；官方源没有的包在第三方清单里加一行
   （包名、源码仓库、分支/tag、Makefile 子目录、官方源依赖），
   工作流会自动用 SDK 编，不用改工作流。路由器用 `thirdparty.txt`

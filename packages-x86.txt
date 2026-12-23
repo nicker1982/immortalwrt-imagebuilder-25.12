@@ -174,13 +174,13 @@ docker-compose
 #luci-proto-qmi
 #luci-app-adguardhome  # 25.12 官方源有
 #luci-app-bypass  # 需第三方源（small-package 没有，要另找源码）
-#luci-app-hypermodem  # 需第三方源（small-package 没有，要另找源码）
+#luci-app-hypermodem  # 需第三方源（momokind 上游，thirdparty 已配）
 #luci-app-iptvhelper  # 需第三方源（small-package 有）
 #luci-app-mosdns  # 需第三方源（small-package 有）
 #luci-app-mwan3helper  # 需第三方源（coolsnowwolf，thirdparty 已配）
 #luci-app-openvpn-client  # 需第三方源（small-package 有）
 #luci-app-passwall2  # 需第三方源（small-package 有）
-#luci-app-pcimodem  # 需第三方源（small-package 没有，要另找源码）
+#luci-app-pcimodem  # 需第三方源（5G-Modem-Support，thirdparty 已配）
 #luci-app-poweroff  # 需第三方源（small-package 有）
 #luci-app-pptp-server  # 需第三方源（small-package 有）
 #luci-app-store  # 需第三方源（small-package 有）
