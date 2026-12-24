@@ -174,11 +174,13 @@ jobs:
           # 部分插件（如 luci-app-tencentddns）编译时要用 po2lmo，先把 luci host 工具编好
           make package/feeds/luci/luci-base/host/compile -j"$(nproc)"
           for NAME in ${NAMES}; do
+            touch /tmp/tp-marker
             make "package/${NAME}/compile" V=s -j"$(nproc)"
             IPK=$(find bin/packages -name "${NAME}*.apk" | head -n1)
             test -n "${IPK}"
             echo "Built: ${IPK}"
-            cp "${IPK}" ../ib/packages/
+            # 同一 Makefile 出的兄弟包（如 ndisc6 的 rdisc6）一起拷进 IB
+            find bin/packages -name "*.apk" -newer /tmp/tp-marker -exec cp {} ../ib/packages/ \;
             SHORT="${NAME#luci-app-}"
             SHORT="${SHORT#luci-theme-}"
             I18N_IPK=$(find bin/packages -name "luci-i18n-${SHORT}-zh-cn*.apk" | head -n1)
