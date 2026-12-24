@@ -1,5 +1,5 @@
 # x86-64 插件 + 系统组件清单（与 packages.txt 相同，去掉 mediatek 专属的 kmod-usb-xhci-mtk，
-# 另加 luci-app-tencentddns 腾讯云 DDNS，共 127 个）
+# 另加 luci-app-tencentddns 腾讯云 DDNS 和 Docker 五件套，共 132 个）
 # 一行一个包名，# 开头注释掉就不装。增删自己改这里就行。
 # 除 luci-app-socat / luci-i18n-socat-zh-cn 由 SDK 第三方编译外，
 # 其余都在 ImmortalWrt 官方源（luci/packages/base/target），ImageBuilder 直接装。
@@ -213,3 +213,5 @@ docker-compose
 #smartmontools
 #parted
 #btrfs-progs
+#quectel-cm  # 官方源有（modem 实测套件）
+#kmod-usb-net-qmi-wwan  # 官方驱动（modem 实测套件）

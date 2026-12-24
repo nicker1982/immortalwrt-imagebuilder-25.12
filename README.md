@@ -44,8 +44,8 @@ x86-64 只出两种镜像：`generic-squashfs-combined.img.gz`（传统 BIOS，
 - 官方源有的包直接写名字就行；官方源没有的包在第三方清单里加一行
   （包名、源码仓库、分支/tag、Makefile 子目录、官方源依赖），
   工作流会自动用 SDK 编，不用改工作流。路由器用 `thirdparty.txt`
-  （目前只有 luci-app-socat，锁定 v20250726，含中文包），x86 用
-  `thirdparty-x86.txt`（socat + luci-app-tencentddns）。
+  （启用中的只有 luci-app-socat，另有 modem/ndisc6/hypermodem 等注释备用源码行，锁定 v20250726，含中文包），x86 用
+  `thirdparty-x86.txt`（socat + luci-app-tencentddns（另有 modem/ndisc6/hypermodem 等注释备用））。
 - 从 kenzok8/small-package 取插件只挑单个包目录，**不要整源引入**，
   里面有 base-files、dnsmasq、firewall 等和官方冲突的核心包。
 
