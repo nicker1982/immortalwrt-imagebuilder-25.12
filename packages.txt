@@ -186,3 +186,4 @@ automount
 #smartmontools
 #parted
 #btrfs-progs
+#luci-app-hypermodem  # 需第三方源（momokind 上游，thirdparty 已配）
