@@ -156,6 +156,10 @@ jobs:
             SRC="/tmp/tp-${NAME}/${SUBDIR}"
             test -f "${SRC}/Makefile"
             cp -r "${SRC}" "package/${NAME}"
+            # filogic 官方源没有 kmod-pcie_mhi，去掉 luci-app-modem 的这项硬依赖
+            if [ "${NAME}" = "luci-app-modem" ]; then
+              sed -i 's/+kmod-pcie_mhi//' "package/${NAME}/Makefile"
+            fi
             NAMES="${NAMES} ${NAME}"
           done < "${GITHUB_WORKSPACE}/${THIRDPARTY_FILE}"
           test -n "${NAMES}"
