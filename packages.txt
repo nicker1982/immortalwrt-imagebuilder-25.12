@@ -171,7 +171,7 @@ automount
 #quectel-cm  # 官方源有
 #sms-tool  # 官方源有
 #modemband  # 官方源有
-#kmod-usb-net-qmi-wwan-quectel  # 内核驱动，SDK 编 kmod 未验证，慎启用
+#kmod-usb-net-qmi-wwan  # 内核驱动，SDK 编 kmod 未验证，慎启用
 
 # ----- 独立小工具（来自本地配置，默认不启用，官方源有）-----
 #bc
